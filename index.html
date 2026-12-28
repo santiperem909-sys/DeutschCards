@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DeutschCards</title>
+
+    <meta name="theme-color" content="#624735">
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+
+<h1>DeutschCards</h1>
+<p class="subtitulo">Lerne Deutsch · Aprende alemán</p>
+
+<nav>
+    <button onclick="mostrarPantalla('menu')">Inicio</button>
+    <button onclick="mostrarPantalla('vocabulario')">Vocabulario</button>
+    <button onclick="nuevaPalabra()">+ Añadir</button>
+</nav>
+
+<!-- PERSONALIZACIÓN -->
+
+<div class="selectorBandera">
+
+    <span class="bandera actual"></span>
+
+    <label class="interruptor">
+        <input type="checkbox"
+               id="cambiarBandera"
+               aria-label="Cambiar bandera"
+               onchange="cambiarTema()">
+        <span class="palanca"></span>
+    </label>
+
+    <span class="bandera imperial"></span>
+
+    <select id="colorFondo" onchange="cambiarFondo()">
+        <option value="marron">Marrón</option>
+        <option value="beige">Beige</option>
+        <option value="verde">Verde bosque</option>
+        <option value="azul">Azul marino</option>
+        <option value="granate">Granate</option>
+        <option value="oscuro">Modo oscuro</option>
+    </select>
+
+</div>
+
+<!-- INICIO -->
+
+<div id="menu" class="pantalla">
+
+    <div class="resumen">
+        <h2 id="totalPalabras"></h2>
+        <p id="totalCategorias"></p>
+        <p id="progresoTotal"></p>
+    </div>
+
+    <h2>Mi aprendizaje</h2>
+
+    <div class="niveles">
+        <div class="nivel nuevo">
+            <strong id="totalNuevas">0</strong>
+            <small>Sin estudiar</small>
+        </div>
+
+        <div class="nivel aprendiendo">
+            <strong id="totalAprendizaje">0</strong>
+            <small>Aprendiendo</small>
+        </div>
+
+        <div class="nivel dominado">
+            <strong id="totalDominadas">0</strong>
+            <small>Dominadas</small>
+        </div>
+    </div>
+
+    <div class="barra">
+        <div id="progresoGeneral"></div>
+    </div>
+
+    <p id="porcentajeDominado"></p>
+
+    <hr>
+
+    <h2>Configurar lección</h2>
+
+    <label>Categoría</label>
+    <select id="categoria"
+            onchange="actualizarGrupos()">
+    </select>
+
+    <label>Estado de aprendizaje</label>
+
+    <select id="estadoEstudio"
+            onchange="actualizarCantidad()">
+        <option value="pendientes">Palabras sin dominar</option>
+        <option value="nuevas">Sin estudiar</option>
+        <option value="aprendizaje">En aprendizaje</option>
+        <option value="dominadas">Dominadas</option>
+        <option value="todas">Todas las palabras</option>
+    </select>
+
+    <h3>Grupos de estudio</h3>
+
+    <div class="controlesGrupos">
+        <button onclick="seleccionarGrupos(true)">
+            Todos
+        </button>
+
+        <button onclick="seleccionarGrupos(false)">
+            Ninguno
+        </button>
+    </div>
+
+    <div id="listaGrupos"></div>
+
+    <label>Número máximo de palabras</label>
+
+    <select id="cantidad"
+            onchange="actualizarCantidad()">
+        <option value="5">5 palabras</option>
+        <option value="10">10 palabras</option>
+        <option value="15">15 palabras</option>
+        <option value="20">20 palabras</option>
+        <option value="50">50 palabras</option>
+        <option value="todas" selected>Todas las seleccionadas</option>
+    </select>
+
+    <label>Modo de estudio</label>
+
+    <select id="idioma">
+        <option value="0">Alemán - Español</option>
+        <option value="1">Español - Alemán</option>
+    </select>
+
+    <p>
+        <input type="checkbox" id="mezclar" checked>
+        Mezclar tarjetas
+    </p>
+
+    <div class="resumen">
+        <strong id="cantidadDisponible"></strong>
+    </div>
+
+    <button class="principal" onclick="comenzar()">
+        Comenzar lección
+    </button>
+
+    <h2>Progreso por categorías</h2>
+
+    <div id="progresoCategorias"></div>
+
+</div>
+
+<!-- ESTUDIO -->
+
+<div id="estudio" class="pantalla">
+
+    <button class="secundario"
+            onclick="mostrarPantalla('menu')">
+        Volver al menú
+    </button>
+
+    <p id="contador"></p>
+
+    <div class="barra">
+        <div id="progreso"></div>
+    </div>
+
+    <p id="estadoActual"></p>
+
+    <button id="tarjeta"
+            onclick="girarTarjeta()">
+    </button>
+
+    <p id="instrucciones"></p>
+
+    <button class="audio"
+            id="botonAudio"
+            onclick="pronunciarActual()">
+        🔊 Escuchar pronunciación
+    </button>
+
+    <div id="respuestas">
+
+        <button class="incorrecto"
+                onclick="responder(false)">
+            No me la sabía
+        </button>
+
+        <button class="correcto"
+                onclick="responder(true)">
+            Me la sabía
+        </button>
+
+        <button class="dominar"
+                onclick="responder(true, true)">
+            Ya la domino
+        </button>
+
+    </div>
+
+    <div class="estadisticas">
+        <p>Aciertos: <span id="aciertos">0</span></p>
+        <p>Fallos: <span id="fallos">0</span></p>
+        <p>Pendientes: <span id="pendientes">0</span></p>
+    </div>
+
+</div>
+
+<!-- VOCABULARIO -->
+
+<div id="vocabulario" class="pantalla">
+
+    <h2>Mi vocabulario</h2>
+
+    <input type="text"
+           id="buscador"
+           placeholder="Buscar palabra..."
+           oninput="mostrarVocabulario()">
+
+    <label>Categoría</label>
+
+    <select id="filtroCategoria"
+            onchange="actualizarFiltroGrupos()">
+    </select>
+
+    <label>Grupo</label>
+
+    <select id="filtroGrupo"
+            onchange="mostrarVocabulario()">
+    </select>
+
+    <label>Estado de aprendizaje</label>
+
+    <select id="filtroEstado"
+            onchange="mostrarVocabulario()">
+        <option value="todas">Todas las palabras</option>
+        <option value="pendientes">Sin dominar</option>
+        <option value="nuevas">Sin estudiar</option>
+        <option value="aprendizaje">En aprendizaje</option>
+        <option value="dominadas">Dominadas</option>
+    </select>
+
+    <p id="resultadoBusqueda"></p>
+
+    <button class="dominar"
+            onclick="clasificarVisibles(true)">
+        Marcar resultados como dominados
+    </button>
+
+    <button class="secundario"
+            onclick="clasificarVisibles(false)">
+        Volver a estudiar estos resultados
+    </button>
+
+    <div id="listaPalabras"></div>
+
+</div>
+
+<!-- AÑADIR Y EDITAR -->
+
+<div id="anadir" class="pantalla">
+
+    <h2 id="tituloFormulario">Nueva palabra</h2>
+
+    <label>Palabra en alemán</label>
+
+    <input type="text"
+           id="nuevaAleman"
+           placeholder="Ej.: die Blume">
+
+    <label>Significado en español</label>
+
+    <input type="text"
+           id="nuevaEspanol"
+           placeholder="Ej.: La flor">
+
+    <label>Categoría</label>
+
+    <input type="text"
+           id="nuevaCategoria"
+           list="categoriasDisponibles"
+           placeholder="Ej.: Naturaleza">
+
+    <datalist id="categoriasDisponibles"></datalist>
+
+    <button class="principal"
+            onclick="guardarPalabra()">
+        Guardar palabra
+    </button>
+
+    <button class="secundario"
+            onclick="mostrarPantalla('vocabulario')">
+        Cancelar
+    </button>
+
+    <p id="mensaje"></p>
+
+    <!-- IMPORTADOR -->
+
+    <div class="importador">
+
+        <h2>Importar vocabulario</h2>
+
+        <label>Categoría</label>
+
+        <input type="text"
+               id="categoriaImportar"
+               list="categoriasDisponibles"
+               placeholder="Ej.: Transporte">
+
+        <label>Lista de palabras</label>
+
+        <textarea id="textoImportar"
+                  rows="8"
+                  placeholder="das Auto;El coche"></textarea>
+
+        <p class="ayuda">
+            Una palabra por línea.
+            Separa el alemán y el español con ;
+        </p>
+
+        <button class="principal"
+                onclick="importarPalabras()">
+            Importar palabras
+        </button>
+
+        <p id="mensajeImportar"></p>
+
+    </div>
+
+</div>
+
+
+<script src="app.js"></script>
+
+<script>
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js")
+        .catch(console.error);
+}
+</script>
+
+</body>
+</html>
